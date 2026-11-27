@@ -3,15 +3,27 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, Loader2 } from 'lucide-react'
-import { getChatResponse } from '@/app/actions/gemini'
 import { trackChatbotOpen, trackChatbotMessage } from '@/lib/analytics'
 import { logChatMessage } from '@/lib/firestore'
+
+// A source the answer cites, returned by /api/chat.
+interface Source {
+  n: number
+  title: string
+  heading: string
+  url: string | null
+}
 
 interface Message {
   text: string
   isBot: boolean
   timestamp: Date
+  sources?: Source[]
+  isError?: boolean // errors are shown but not sent back as conversation history
 }
+
+const ERROR_TEXT =
+  'Sorry, I encountered an error. Please try again or contact Roshan directly at roshanbc9860@gmail.com'
 
 const Chatbot = () => {
   const [isOpen, setIsOpen] = useState(false)
@@ -43,6 +55,14 @@ const Chatbot = () => {
       timestamp: new Date(),
     }
 
+    // Recent turns let the bot understand follow-ups like "what stack did it use?".
+    // The opening greeting and error messages are not part of the conversation.
+    const history = messages
+      .slice(1)
+      .filter((m) => !m.isError)
+      .slice(-6)
+      .map((m) => ({ role: m.isBot ? 'assistant' : 'user', text: m.text }))
+
     setMessages((prev) => [...prev, userMessage])
     const currentInput = input
     setInput('')
@@ -51,25 +71,39 @@ const Chatbot = () => {
     trackChatbotMessage(currentInput)
 
     try {
-      const response = await getChatResponse(currentInput)
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: currentInput, history }),
+      })
+      const data: { answer?: string; sources?: Source[]; error?: string } = await res
+        .json()
+        .catch(() => ({}))
+
+      if (!res.ok || !data.answer) {
+        setMessages((prev) => [
+          ...prev,
+          { text: data.error || ERROR_TEXT, isBot: true, timestamp: new Date(), isError: true },
+        ])
+        return
+      }
 
       const botResponse: Message = {
-        text: response,
+        text: data.answer,
         isBot: true,
         timestamp: new Date(),
+        sources: data.sources ?? [],
       }
 
       setMessages((prev) => [...prev, botResponse])
 
       // Save the full exchange so you can read what visitors actually asked
-      logChatMessage(currentInput, response)
+      logChatMessage(currentInput, data.answer)
     } catch (error) {
-      const errorMessage: Message = {
-        text: "Sorry, I encountered an error. Please try again or contact Roshan directly at roshanbc9860@gmail.com",
-        isBot: true,
-        timestamp: new Date(),
-      }
-      setMessages((prev) => [...prev, errorMessage])
+      setMessages((prev) => [
+        ...prev,
+        { text: ERROR_TEXT, isBot: true, timestamp: new Date(), isError: true },
+      ])
     } finally {
       setIsLoading(false)
     }
@@ -174,6 +208,25 @@ const Chatbot = () => {
                     }`}
                   >
                     <p className="text-sm whitespace-pre-wrap">{message.text}</p>
+                    {message.sources && message.sources.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-white/10">
+                        <p className="text-[11px] uppercase tracking-wide text-gray-400 mb-1">Sources</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {message.sources.map((source) => (
+                            <a
+                              key={source.n}
+                              href={source.url ?? undefined}
+                              target={source.url?.endsWith('.pdf') ? '_blank' : undefined}
+                              rel="noopener noreferrer"
+                              title={`Section: ${source.heading}`}
+                              className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-blue-300 hover:bg-white/10 transition-colors"
+                            >
+                              [{source.n}] {source.title}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               ))}
