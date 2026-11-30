@@ -7,7 +7,9 @@ let client: GoogleGenAI | null = null
 export function getGemini(): GoogleGenAI {
   const { geminiApiKey } = getChatConfig()
   if (!geminiApiKey) throw new Error('GEMINI_API_KEY is not set')
-  client ??= new GoogleGenAI({ apiKey: geminiApiKey })
+  // v1beta: SDK v3 defaults to the v1 API, which rejects system instructions
+  // ("Developer instruction is not enabled for api version v1").
+  client ??= new GoogleGenAI({ apiKey: geminiApiKey, apiVersion: 'v1beta' })
   return client
 }
 
