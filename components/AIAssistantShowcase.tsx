@@ -191,18 +191,22 @@ const AIAssistantShowcase = () => {
                   </span>
                 ))}
               </div>
-              <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3">
-                <button type="button" onClick={openChat} className="btn-primary inline-flex items-center justify-center gap-2">
-                  <MessageCircle size={18} />
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={openChat}
+                  className="btn-primary !px-5 !py-2.5 text-sm whitespace-nowrap inline-flex items-center justify-center gap-2"
+                >
+                  <MessageCircle size={16} />
                   Ask it something
                 </button>
                 <a
                   href={CODE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-secondary inline-flex items-center justify-center gap-2"
+                  className="btn-secondary !px-5 !py-2.5 text-sm whitespace-nowrap inline-flex items-center justify-center gap-2"
                 >
-                  <Github size={18} />
+                  <Github size={16} />
                   View the code
                 </a>
               </div>
