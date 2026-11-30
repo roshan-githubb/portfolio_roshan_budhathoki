@@ -4,7 +4,7 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import TiltCard from './TiltCard'
-import { HeartPulse, Building2, ShoppingCart, FileText, LayoutDashboard, Video, Gamepad2 } from 'lucide-react'
+import { HeartPulse, Building2, ShoppingCart, FileText, LayoutDashboard, Video, Gamepad2, Wallet, Github } from 'lucide-react'
 
 const Projects = () => {
   const [ref, inView] = useInView({
@@ -13,6 +13,17 @@ const Projects = () => {
   })
 
   const projects = [
+    {
+      title: 'Ledgerproof: Payments Ledger API',
+      description: 'Multi-tenant payments ledger on Postgres: race-safe transfers, idempotent retries and tenant isolation, every guarantee proven by a test. Its AI assistant cannot state a number the ledger did not produce.',
+      technologies: ['TypeScript', 'Node.js', 'Fastify', 'PostgreSQL', 'Claude API', 'k6'],
+      icon: Wallet,
+      gradient: 'from-lime-500/20 to-green-600/20',
+      tile: 'from-lime-500 to-green-600',
+      edge: '#166534',
+      featured: true,
+      link: 'https://github.com/roshan-githubb/ledgerproof',
+    },
     {
       title: 'SajiloPlay: Multi-Game Platform',
       description: 'A single web app bundling a collection of casual games with instant, no-install play, a unified UI, score tracking and smooth, responsive gameplay.',
@@ -152,6 +163,18 @@ const Projects = () => {
                       </span>
                     ))}
                   </div>
+
+                  {project.link && (
+                    <a
+                      href={project.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-blue-300 hover:text-blue-200 transition-colors"
+                    >
+                      <Github size={16} />
+                      View on GitHub
+                    </a>
+                  )}
                 </div>
               </TiltCard>
             ))}
