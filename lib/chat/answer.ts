@@ -110,7 +110,7 @@ const thinkingConfigFor = (model: string) =>
  * instead of hiding it. With allowTools false the model must reply in words.
  */
 async function generate(contents: Content[], allowTools: boolean) {
-  const { chatModels } = getChatConfig()
+  const { chatModels, maxAnswerTokens } = getChatConfig()
   let lastError: unknown = new Error('All chat models are out of quota right now')
   for (const model of chatModels) {
     if ((coolingDown.get(model) ?? 0) > Date.now()) continue
@@ -121,7 +121,7 @@ async function generate(contents: Content[], allowTools: boolean) {
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
           temperature: 0.2, // low = sticks closely to the sources
-          maxOutputTokens: 600,
+          maxOutputTokens: maxAnswerTokens,
           // Gemini models "think" before answering by default, and thinking
           // tokens are billed as output. Looking facts up in sources does not
           // need it, so keep it as low as each model allows: faster and cheaper.
@@ -174,14 +174,19 @@ function addUsage(total: AnswerResult['usage'], u?: GenerateContentResponseUsage
   total.thinkingTokens += u?.thoughtsTokenCount ?? 0
 }
 
+/**
+ * What to search the knowledge base with. For follow-ups, also search with the
+ * previous question attached, so "what stack did it use?" still finds the
+ * project discussed before.
+ */
+export function searchTextsFor(question: string, history: ChatTurn[]): string[] {
+  const previousQuestion = [...history].reverse().find((t) => t.role === 'user')?.text
+  return previousQuestion ? [question, `${previousQuestion}\n${question}`] : [question]
+}
+
 export async function answerQuestion(question: string, history: ChatTurn[] = []): Promise<AnswerResult> {
   const started = Date.now()
-
-  // For follow-ups, also search with the previous question attached, so
-  // "what stack did it use?" still finds the project discussed before.
-  const previousQuestion = [...history].reverse().find((t) => t.role === 'user')?.text
-  const searchTexts = previousQuestion ? [question, `${previousQuestion}\n${question}`] : [question]
-  const { matches, belowThreshold } = await retrieve(searchTexts)
+  const { matches, belowThreshold } = await retrieve(searchTextsFor(question, history))
   const retrievalMs = Date.now() - started
 
   const sources = matches.map(toSource) // tool results get appended as extra numbered sources

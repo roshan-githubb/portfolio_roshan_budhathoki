@@ -14,6 +14,7 @@ This README is skipped by the ingest script.
 title: Short name shown on the source chip
 type: project | experience | profile
 url: /#projects          # where the chip links to on the site
+pack: false              # optional: one chunk per section (for unrelated sections)
 ---
 
 # Heading (ignored, the title above is used)

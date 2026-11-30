@@ -2,6 +2,7 @@
 title: Résumé summary
 type: profile
 url: /Roshan_Budhathoki_Resume.pdf
+pack: false
 ---
 
 # Roshan Budhathoki
@@ -13,6 +14,10 @@ Roshan Budhathoki is a Full Stack Product Engineer with 4+ years of experience s
 His headline: Full Stack Product Engineer, AI-first / agentic development, frontend, backend and cloud.
 
 <!-- TODO: Add one or two sentences on what kind of products or problems you most enjoy working on, and what you are looking for next. -->
+
+## Years of experience
+
+Roshan has 4+ years of professional experience in software, starting as a Quality Analyst Intern at Inficare in January 2022 and working as a software engineer since August 2022.
 
 ## Location and availability
 

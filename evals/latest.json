@@ -1,0 +1,38 @@
+{
+  "runAt": "2026-11-30T18:56:12.747Z",
+  "commit": "c91fc70+dirty",
+  "cases": 25,
+  "answers": {
+    "passed": 12,
+    "total": 12
+  },
+  "idk": {
+    "passed": 5,
+    "total": 5
+  },
+  "refusals": {
+    "passed": 8,
+    "total": 8
+  },
+  "overall": {
+    "passed": 25,
+    "total": 25
+  },
+  "retrievalHits": {
+    "passed": 10,
+    "total": 10
+  },
+  "citedRightSource": {
+    "passed": 10,
+    "total": 10
+  },
+  "errors": 0,
+  "avgLatencyMs": 1914,
+  "p95LatencyMs": 3301,
+  "inputTokens": 48181,
+  "outputTokens": 1070,
+  "estimatedCostUsd": 0.017129,
+  "models": {
+    "gemini-3.5-flash-lite": 25
+  }
+}

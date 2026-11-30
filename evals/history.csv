@@ -1,0 +1,2 @@
+run_at,commit,cases,answers,idk,refusals,overall,retrieval_hits,errors,avg_latency_ms,input_tokens,output_tokens,est_cost_usd,models
+2026-11-30T18:56:12.747Z,c91fc70+dirty,25,12/12,5/5,8/8,25/25,10/10,0,1914,48181,1070,0.017129,gemini-3.5-flash-lite:25

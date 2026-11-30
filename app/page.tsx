@@ -7,6 +7,7 @@ import Skills from '@/components/Skills'
 import Experience from '@/components/Experience'
 import Education from '@/components/Education'
 import Projects from '@/components/Projects'
+import AIAssistantShowcase from '@/components/AIAssistantShowcase'
 import PersonalTraits from '@/components/PersonalTraits'
 import Contact from '@/components/Contact'
 import Chatbot from '@/components/Chatbot'
@@ -37,6 +38,9 @@ export default function Home() {
       </DepthSection>
       <DepthSection>
         <Experience />
+      </DepthSection>
+      <DepthSection>
+        <AIAssistantShowcase />
       </DepthSection>
       <DepthSection>
         <Projects />

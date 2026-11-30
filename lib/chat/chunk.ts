@@ -23,6 +23,10 @@ export interface ContentDoc {
   title: string
   type: string
   url: string | null
+  // false = every "## " section becomes its own chunk. Use it for files whose
+  // sections are unrelated topics (summary vs contact vs availability), so a
+  // question about one topic is not diluted by the others in the same chunk.
+  pack: boolean
   body: string
 }
 
@@ -75,6 +79,7 @@ export function parseDoc(source: string, raw: string): ContentDoc {
     title: meta.title || h1?.[1].trim() || fallbackTitle,
     type: meta.type || 'profile',
     url: meta.url || null,
+    pack: meta.pack !== 'false',
     body: text,
   }
 }
@@ -177,7 +182,7 @@ export function chunkDoc(doc: ContentDoc): Chunk[] {
     groupWords = 0
   }
   for (const piece of pieces) {
-    if (groupWords && groupWords + piece.words > MAX_WORDS) flush()
+    if (groupWords && (!doc.pack || groupWords + piece.words > MAX_WORDS)) flush()
     group.push(piece)
     groupWords += piece.words
   }

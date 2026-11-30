@@ -7,6 +7,12 @@
  * scripts which load .env.local at startup still see them.
  */
 
+// This folder reads API keys and the database URL, so it must never end up in
+// the browser bundle. If a client component ever imports it, fail loudly.
+if (typeof window !== 'undefined') {
+  throw new Error('lib/chat is server-only: it reads secret keys. Do not import it from client components.')
+}
+
 // Must match the vector(768) column in db/schema.sql. Changing it means
 // changing the schema and re-running `npm run ingest`.
 export const EMBEDDING_DIMENSIONS = 768
@@ -41,8 +47,21 @@ export function getChatConfig() {
     // How many chunks to fetch per question, and how close (0 to 1) a chunk
     // must be to count as relevant. Weaker matches are dropped so the model
     // is not handed loosely related text it might stretch into an answer.
+    // 0.62 comes from `npm run eval -- --retrieval-only` (2026-12-01): real
+    // questions scored 0.68-0.80, off-topic ones at most 0.59, so off-topic
+    // questions now reach the model with no sources at all.
     topK: numberFromEnv(env.RAG_TOP_K, 5),
-    minSimilarity: numberFromEnv(env.RAG_MIN_SIMILARITY, 0.5),
+    minSimilarity: numberFromEnv(env.RAG_MIN_SIMILARITY, 0.62),
+
+    // Guardrails. Long questions cost more and are a common way to smuggle in
+    // prompt-injection text; long answers cost more and read worse in a chat.
+    maxQuestionChars: numberFromEnv(env.CHAT_MAX_QUESTION_CHARS, 500),
+    maxAnswerTokens: numberFromEnv(env.CHAT_MAX_ANSWER_TOKENS, 400),
+    // Per visitor (by hashed IP) and for the whole site, counted over the last
+    // 10 minutes / 24 hours. The site-wide cap protects the Gemini quota/bill.
+    rateLimitPer10Min: numberFromEnv(env.CHAT_RATE_LIMIT_10MIN, 10),
+    rateLimitPerDay: numberFromEnv(env.CHAT_RATE_LIMIT_DAY, 40),
+    siteLimitPerDay: numberFromEnv(env.CHAT_SITE_LIMIT_DAY, 300),
   }
 }
 

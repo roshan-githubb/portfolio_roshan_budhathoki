@@ -25,6 +25,9 @@ interface Message {
   isError?: boolean // errors are shown but not sent back as conversation history
 }
 
+// Matches the server's limit (CHAT_MAX_QUESTION_CHARS); the server enforces it.
+const MAX_QUESTION_CHARS = 500
+
 const ERROR_TEXT =
   'Sorry, I encountered an error. Please try again or contact Roshan directly at roshanbc9860@gmail.com'
 
@@ -44,6 +47,21 @@ const Chatbot = () => {
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
+
+  // Other parts of the page (like the featured-project section) can open the
+  // chat, optionally with a suggested question typed in for the visitor.
+  useEffect(() => {
+    const open = (e: Event) => {
+      const question = (e as CustomEvent<{ question?: string }>).detail?.question
+      setIsOpen((wasOpen) => {
+        if (!wasOpen) trackChatbotOpen()
+        return true
+      })
+      if (question) setInput(question)
+    }
+    window.addEventListener('open-chatbot', open)
+    return () => window.removeEventListener('open-chatbot', open)
+  }, [])
 
   useEffect(() => {
     scrollToBottom()
@@ -280,10 +298,13 @@ const Chatbot = () => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder="Type your message..."
+                  aria-label="Type your message"
+                  maxLength={MAX_QUESTION_CHARS}
                   disabled={isLoading}
                   className="flex-1 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-blue-500/50 disabled:opacity-50"
                 />
                 <button
+                  aria-label="Send message"
                   onClick={handleSend}
                   disabled={!input.trim() || isLoading}
                   className="p-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
@@ -295,6 +316,11 @@ const Chatbot = () => {
                   )}
                 </button>
               </div>
+              {input.length > MAX_QUESTION_CHARS - 100 && (
+                <p className="mt-1 text-right text-[11px] text-gray-400">
+                  {input.length}/{MAX_QUESTION_CHARS}
+                </p>
+              )}
             </div>
           </motion.div>
         )}
