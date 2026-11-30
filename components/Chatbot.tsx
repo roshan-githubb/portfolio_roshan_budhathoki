@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, Loader2 } from 'lucide-react'
 import { trackChatbotOpen, trackChatbotMessage } from '@/lib/analytics'
 import { logChatMessage } from '@/lib/firestore'
+import ChatContactDraft from './ChatContactDraft'
+import type { ContactDraft } from '@/lib/chat/tools/contact'
 
 // A source the answer cites, returned by /api/chat.
 interface Source {
@@ -19,6 +21,7 @@ interface Message {
   isBot: boolean
   timestamp: Date
   sources?: Source[]
+  draft?: ContactDraft | null // a message the visitor can review and send
   isError?: boolean // errors are shown but not sent back as conversation history
 }
 
@@ -76,7 +79,7 @@ const Chatbot = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: currentInput, history }),
       })
-      const data: { answer?: string; sources?: Source[]; error?: string } = await res
+      const data: { answer?: string; sources?: Source[]; draft?: ContactDraft | null; error?: string } = await res
         .json()
         .catch(() => ({}))
 
@@ -93,6 +96,7 @@ const Chatbot = () => {
         isBot: true,
         timestamp: new Date(),
         sources: data.sources ?? [],
+        draft: data.draft ?? null,
       }
 
       setMessages((prev) => [...prev, botResponse])
@@ -201,7 +205,7 @@ const Chatbot = () => {
                   className={`flex ${message.isBot ? 'justify-start' : 'justify-end'}`}
                 >
                   <div
-                    className={`max-w-[80%] p-3 rounded-2xl ${
+                    className={`${message.draft ? 'w-full' : 'max-w-[80%]'} p-3 rounded-2xl ${
                       message.isBot
                         ? 'bg-white/10 text-gray-200'
                         : 'bg-gradient-to-r from-blue-500 to-purple-600 text-white'
@@ -216,7 +220,7 @@ const Chatbot = () => {
                             <a
                               key={source.n}
                               href={source.url ?? undefined}
-                              target={source.url?.endsWith('.pdf') ? '_blank' : undefined}
+                              target={source.url && /\.pdf$|^https?:/.test(source.url) ? '_blank' : undefined}
                               rel="noopener noreferrer"
                               title={`Section: ${source.heading}`}
                               className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-blue-300 hover:bg-white/10 transition-colors"
@@ -227,6 +231,7 @@ const Chatbot = () => {
                         </div>
                       </div>
                     )}
+                    {message.draft && <ChatContactDraft draft={message.draft} />}
                   </div>
                 </motion.div>
               ))}

@@ -27,8 +27,13 @@ export function getChatConfig() {
 
     embeddingModel: env.GEMINI_EMBEDDING_MODEL || 'gemini-embedding-001',
     // Tried in order. A later model is used only if the one before it fails
-    // (quota exhausted, outage, model retired).
-    chatModels: (env.GEMINI_CHAT_MODELS || 'gemini-2.5-flash,gemini-2.5-flash-lite')
+    // (quota used up, too slow, outage, model retired). On Gemini's free tier
+    // each model has its own small daily quota, so a longer list means more
+    // free answers per day. Fast "lite" models first: this task is lookup.
+    chatModels: (
+      env.GEMINI_CHAT_MODELS ||
+      'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite,gemini-2.5-flash'
+    )
       .split(',')
       .map((m) => m.trim())
       .filter(Boolean),

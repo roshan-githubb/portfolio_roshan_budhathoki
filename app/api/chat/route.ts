@@ -54,10 +54,12 @@ export async function POST(req: Request) {
         retrieved: result.retrieved.map((s) => `${s.source} ${s.similarity}`),
         nearMisses: result.nearMisses.map((s) => `${s.source} ${s.similarity}`),
         cited: result.sources.map((s) => s.n),
+        tools: result.toolCalls,
+        drafted: Boolean(result.draft),
         tokens: result.usage,
       })
     )
-    return NextResponse.json({ answer: result.answer, sources: result.sources })
+    return NextResponse.json({ answer: result.answer, sources: result.sources, draft: result.draft })
   } catch (err) {
     console.error('[chat] Failed to answer:', err)
     return NextResponse.json(

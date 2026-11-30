@@ -6,11 +6,7 @@ import { useInView } from 'react-intersection-observer'
 import { Mail, Phone, MapPin, Linkedin, Github, Send } from 'lucide-react'
 import { trackContactFormSubmit, trackSocialClick } from '@/lib/analytics'
 import { logContactSubmission } from '@/lib/firestore'
-
-// Get your free access key at https://web3forms.com — sign up with your email,
-// paste the key here, and submissions will be emailed straight to your inbox.
-const WEB3FORMS_ACCESS_KEY =
-  process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || 'b32808c8-27be-402c-8f78-909039e5efdf'
+import { sendContactMessage } from '@/lib/contact'
 
 const Contact = () => {
   const [ref, inView] = useInView({
@@ -34,22 +30,9 @@ const Contact = () => {
     setStatus('idle')
 
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject || `New portfolio message from ${formData.name}`,
-          message: formData.message,
-          from_name: 'Portfolio Contact Form',
-        }),
-      })
+      const sent = await sendContactMessage(formData)
 
-      const data = await res.json()
-
-      if (data.success) {
+      if (sent) {
         setStatus('success')
         // Only count messages that actually went through
         trackContactFormSubmit()
