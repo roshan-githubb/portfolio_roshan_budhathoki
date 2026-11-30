@@ -6,8 +6,8 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS chunks (
-  -- Hash of (embedding model, dimensions, source file, chunk text). If none of
-  -- those change, the id stays the same and ingest skips re-embedding it.
+  -- Hash of (embedding model, dimensions, source file, link, heading, text).
+  -- If none of those change, the id stays the same and ingest skips it.
   id          text PRIMARY KEY,
   source      text NOT NULL,   -- file it came from, e.g. projects/sajiloplay.md
   title       text NOT NULL,   -- document title from the file's frontmatter

@@ -55,7 +55,11 @@ function loadChunks(embeddingModel: string): ChunkWithId[] {
     const doc = parseDoc(source, readFileSync(file, 'utf8'))
     for (const chunk of chunkDoc(doc)) {
       const id = createHash('sha256')
-        .update([embeddingModel, EMBEDDING_DIMENSIONS, chunk.source, chunk.content].join('\n'))
+        // Everything stored for a chunk is part of its id, so editing any of
+        // it (even just the link) replaces the row on the next ingest.
+        .update(
+          [embeddingModel, EMBEDDING_DIMENSIONS, chunk.source, chunk.url ?? '', chunk.heading, chunk.content].join('\n')
+        )
         .digest('hex')
         .slice(0, 32)
       byId.set(id, { ...chunk, id })

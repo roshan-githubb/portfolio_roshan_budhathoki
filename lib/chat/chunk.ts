@@ -57,7 +57,8 @@ export function parseDoc(source: string, raw: string): ContentDoc {
   const fm = text.match(/^---\n([\s\S]*?)\n---\n?/)
   if (fm) {
     for (const line of fm[1].split('\n')) {
-      const m = line.match(/^(\w+):\s*(.*?)\s*(#.*)?$/)
+      // A "#" only starts a comment after whitespace, so `url: /#projects` keeps its anchor.
+      const m = line.match(/^(\w+):\s*(.*?)(\s+#.*)?$/)
       if (m) meta[m[1]] = m[2]
     }
     text = text.slice(fm[0].length)
